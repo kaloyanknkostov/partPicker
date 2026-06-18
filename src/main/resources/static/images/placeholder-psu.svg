@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220" role="img" aria-label="Power supply">
+  <rect width="320" height="220" fill="#f1f5f9"/>
+  <rect x="74" y="48" width="172" height="124" rx="10" fill="#1f2937"/>
+  <circle cx="142" cy="110" r="42" fill="#374151"/>
+  <circle cx="142" cy="110" r="22" fill="#9ca3af"/>
+  <rect x="198" y="78" width="28" height="64" rx="3" fill="#111827"/>
+  <path d="M204 94h16M204 110h16M204 126h16" stroke="#f8fafc" stroke-width="4"/>
+  <text x="160" y="202" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#0f172a">PSU</text>
+</svg>

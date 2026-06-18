@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: pcpartpicker-bg
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pcpartpicker_bg}
+    username: ${SPRING_DATASOURCE_USERNAME:pcpartpicker}
+    password: ${SPRING_DATASOURCE_PASSWORD:pcpartpicker}
+  docker:
+    compose:
+      enabled: false
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  thymeleaf:
+    cache: false
+
+server:
+  error:
+    whitelabel:
+      enabled: false
+
+app:
+  admin:
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:admin}
+  seed:
+    enabled: ${APP_SEED_ENABLED:true}
+  sources:
+    pazaruvaj:
+      timeout: 8s
+      delay: 2s
+      user-agent: "PcPartPickerBGPortfolio/1.0 (+local portfolio import)"
+      category-urls:
+        CPU: "https://www.pazaruvaj.com/c/procesori-c3139/"
+        MOTHERBOARD: "https://www.pazaruvaj.com/c/dynni-platki-c3128/"
+        RAM: "https://www.pazaruvaj.com/c/pamet-ram-c3577/"
+        STORAGE: "https://www.pazaruvaj.com/c/vytreshen-ssd-hard-disk-c6650/"
+        GPU: "https://www.pazaruvaj.com/c/video-karti-c3142/"
+        PSU: "https://www.pazaruvaj.com/c/zahranvashti-blokove-c3158/"
+        CASE: "https://www.pazaruvaj.com/c/kompjutyrni-kutii-c3085/"
+        COOLER: "https://www.pazaruvaj.com/c/ohladiteli-za-procesori-c3094/"
+        MONITOR: "https://www.pazaruvaj.com/c/monitori-c3126/"

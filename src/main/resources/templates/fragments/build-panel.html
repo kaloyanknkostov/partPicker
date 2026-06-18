@@ -1,0 +1,49 @@
+<aside th:fragment="buildPanel" id="build-panel" class="border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950">
+    <div class="flex items-start justify-between gap-3">
+        <div>
+            <h2 class="text-base font-semibold text-slate-950 dark:text-slate-100" th:text="${buildSummary.build().name == 'Нова конфигурация' ? #messages.msg('builder.new_build') : buildSummary.build().name}">Конфигурация</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400">
+                <span th:text="${buildSummary.build().items.size()}">0</span>
+                <span th:text="' ' + #{build_panel.selected_count}"> избрани части</span>
+            </p>
+        </div>
+        <a th:href="@{/builds/{id}(id=${buildSummary.build().publicId})}" class="text-sm font-semibold text-teal-700 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300" th:text="#{build_panel.share}">Сподели</a>
+    </div>
+
+    <div class="mt-4 space-y-2">
+        <div th:each="category : ${categories}" th:with="selected=${buildSummary.build().productFor(category).orElse(null)}" class="border border-slate-100 p-3 dark:border-slate-800">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="${category.label()}">Категория</p>
+                    <p th:if="${selected != null}" class="truncate text-sm font-medium text-slate-950 dark:text-slate-100" th:text="${selected.name}">Продукт</p>
+                    <p th:if="${selected == null}" class="text-sm text-slate-400 dark:text-slate-500" th:text="#{build_panel.not_selected}">Не е избрано</p>
+                </div>
+                <form th:if="${selected != null}" hx-post="/builds/items/remove" hx-target="#build-panel" hx-swap="outerHTML" method="post">
+                    <input type="hidden" name="category" th:value="${category.name()}">
+                    <button type="submit" class="text-sm font-semibold text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300" th:text="#{build_panel.remove}">Махни</button>
+                </form>
+            </div>
+            <span th:if="${selected != null}" class="price-display mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
+                <span class="price-eur" th:text="${@moneyParser.formatEur(selected.lowestPriceEurMinor)}">0 €</span>
+                <span class="price-bgn" th:text="${@moneyParser.formatBgn(selected.lowestPriceBgnMinor)}">0 лв.</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="mt-4 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <div class="flex items-center justify-between">
+            <span class="text-sm font-medium text-slate-600 dark:text-slate-400" th:text="#{build_panel.total}">Общо</span>
+            <span class="price-display text-xl font-bold text-slate-950 dark:text-slate-100">
+                <span class="price-eur" th:text="${@moneyParser.formatEur(buildSummary.totalEurMinor())}">0 €</span>
+                <span class="price-bgn" th:text="${@moneyParser.formatBgn(buildSummary.totalBgnMinor())}">0 лв.</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="mt-4 space-y-2">
+        <div th:each="issue : ${buildSummary.issues()}"
+             th:class="${issue.severity().name() == 'WARNING' ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-900/30 dark:bg-red-950/20 dark:text-red-400' : (issue.severity().name() == 'UNKNOWN' ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/30 dark:bg-amber-950/20 dark:text-amber-400' : 'border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-900/30 dark:bg-teal-950/20 dark:text-teal-400')} + ' border p-3 text-sm'">
+            <span th:text="${issue.message()}">Съобщение</span>
+        </div>
+    </div>
+</aside>

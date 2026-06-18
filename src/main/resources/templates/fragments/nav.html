@@ -1,0 +1,305 @@
+<nav th:fragment="nav" class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <a href="/" class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded bg-teal-700 text-sm font-bold text-white dark:bg-teal-600" th:text="${#locale.language == 'en' ? 'EN' : 'BG'}">BG</span>
+            <span class="text-base font-semibold text-slate-950 dark:text-slate-100" th:text="#{nav.logo}">PC Part Picker BG</span>
+        </a>
+        <div class="flex items-center gap-4 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <a href="/list" class="hover:text-teal-700 dark:hover:text-teal-400" th:text="#{nav.builder}">Builder</a>
+            <a href="/parts" class="hover:text-teal-700 dark:hover:text-teal-400" th:text="#{nav.parts}">Части</a>
+            <a sec:authorize="hasRole('ADMIN')" href="/admin/imports" class="hover:text-teal-700 dark:hover:text-teal-400" th:text="#{nav.import}">Импорт</a>
+            
+            <span sec:authorize="isAnonymous()" class="flex items-center gap-3">
+                <a href="/login" class="hover:text-teal-700 dark:hover:text-teal-400" th:text="#{nav.login}">Вход</a>
+                <span class="text-slate-300 dark:text-slate-700">|</span>
+                <a href="/register" class="hover:text-teal-700 dark:hover:text-teal-400" th:text="#{nav.register}">Регистрация</a>
+            </span>
+            
+            <span sec:authorize="isAuthenticated()" class="flex items-center gap-3">
+                <a href="/profile" class="hover:text-teal-700 dark:hover:text-teal-400 font-semibold" th:text="#{nav.profile}">Профил</a>
+                <span class="text-slate-300 dark:text-slate-700">|</span>
+                <form action="/logout" method="post" class="inline">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" class="hover:text-teal-700 dark:hover:text-teal-400 font-medium" th:text="#{nav.logout}">Изход</button>
+                </form>
+            </span>
+            
+            <button id="currency-toggle" type="button"
+                    class="ml-2 inline-flex items-center gap-1 rounded-full border border-slate-300 px-3 py-1 text-xs font-bold tracking-wide transition hover:border-teal-600 hover:text-teal-700 dark:border-slate-700 dark:hover:border-teal-500 dark:hover:text-teal-400">
+                <span id="ct-label">EUR</span>
+                <svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2l4 4-4 4"/></svg>
+            </button>
+            
+            <button id="lang-toggle" type="button"
+                    class="inline-flex items-center gap-1 rounded-full border border-slate-300 px-3 py-1 text-xs font-bold tracking-wide transition hover:border-teal-600 hover:text-teal-700 dark:border-slate-700 dark:hover:border-teal-500 dark:hover:text-teal-400">
+                <span id="lt-label" th:text="${#locale.language == 'en' ? 'EN' : 'BG'}">BG</span>
+                <svg class="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2l4 4-4 4"/></svg>
+            </button>
+
+            <button id="theme-toggle" type="button"
+                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 text-slate-600 transition hover:border-teal-600 hover:text-teal-700 dark:border-slate-700 dark:text-slate-400 dark:hover:border-teal-500 dark:hover:text-teal-400">
+                <!-- Sun Icon (visible in dark mode) -->
+                <svg id="theme-toggle-light-icon" class="hidden h-4 w-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95a1 1 0 11-1.414-1.414 1 1 0 011.414 1.414zm2.536-4.95a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zm-4.95 2.536a1 1 0 011-1h1a1 1 0 110 2h-1a1 1 0 01-1-1zm-4.95-10.464a1 1 0 011.414 0 1 1 0 010 1.414l-1.414 1.414a1 1 0 11-1.414-1.414l1.414-1.414zm0 12.02a1 1 0 010-1.414l1.414-1.414a1 1 0 111.414 1.414l-1.414 1.414a1 1 0 01-1.414 0zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zm12.02-6.536a1 1 0 010 1.414l-1.414 1.414a1 1 0 11-1.414-1.414l1.414-1.414a1 1 0 011.414 0z" fill-rule="evenodd" clip-rule="evenodd"></path>
+                </svg>
+                <!-- Moon Icon (visible in light mode) -->
+                <svg id="theme-toggle-dark-icon" class="hidden h-4 w-4" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <style>
+        .price-display { display: inline-flex; flex-direction: column; line-height: 1.2; }
+        .price-primary { order: -1; font-weight: 700; }
+        .price-secondary { order: 1; font-size: 0.75rem; color: #94a3b8; font-weight: 500; }
+        #currency-toggle[data-active="BGN"] { background-color: #f0fdfa; border-color: #0d9488; color: #0d9488; }
+        #currency-toggle[data-active="EUR"] { background-color: #f0fdfa; border-color: #0d9488; color: #0d9488; }
+        .dark #currency-toggle[data-active="BGN"] { background-color: #042f2e; border-color: #0d9488; color: #2dd4bf; }
+        .dark #currency-toggle[data-active="EUR"] { background-color: #042f2e; border-color: #0d9488; color: #2dd4bf; }
+    </style>
+
+    <script>
+        (function () {
+            var BGN_EUR_RATE = 1.95583;
+
+            function getCurrency() {
+                return localStorage.getItem('currency') || 'EUR';
+            }
+
+            function applyPrices() {
+                var cur = getCurrency();
+                document.querySelectorAll('.price-display').forEach(function (el) {
+                    var eur = el.querySelector('.price-eur');
+                    var bgn = el.querySelector('.price-bgn');
+                    if (!eur || !bgn) return;
+                    if (cur === 'EUR') {
+                        eur.className = 'price-eur price-primary';
+                        bgn.className = 'price-bgn price-secondary';
+                    } else {
+                        bgn.className = 'price-bgn price-primary';
+                        eur.className = 'price-eur price-secondary';
+                    }
+                });
+                var btn = document.getElementById('currency-toggle');
+                var label = document.getElementById('ct-label');
+                if (btn) btn.setAttribute('data-active', cur);
+                if (label) label.textContent = cur;
+            }
+
+            function bgnToEur(bgn) {
+                return Math.round((bgn / BGN_EUR_RATE) * 100) / 100;
+            }
+
+            function eurToBgn(eur) {
+                return Math.round((eur * BGN_EUR_RATE) * 100) / 100;
+            }
+
+            /**
+             * Synchronize the price filter label, input values, and filter tags
+             * with the currently selected currency.
+             */
+            function syncPriceFilters() {
+                var cur = getCurrency();
+
+                // 1. Update the price filter section label
+                var priceLabel = document.getElementById('price-filter-label');
+                if (priceLabel) {
+                    var labelText = cur === 'EUR'
+                        ? priceLabel.getAttribute('data-label-eur')
+                        : priceLabel.getAttribute('data-label-bgn');
+                    if (labelText) priceLabel.textContent = labelText;
+                }
+
+                // 2. Convert price input values
+                var minInput = document.getElementById('minPriceInput');
+                var maxInput = document.getElementById('maxPriceInput');
+
+                [minInput, maxInput].forEach(function (input) {
+                    if (!input || !input.value) return;
+                    var val = parseFloat(input.value);
+                    if (isNaN(val)) return;
+                    // Store the BGN value if not already stored
+                    if (!input.dataset.bgnValue) {
+                        input.dataset.bgnValue = val;
+                    }
+                });
+
+                // Convert displayed values
+                [minInput, maxInput].forEach(function (input) {
+                    if (!input) return;
+                    var bgnVal = parseFloat(input.dataset.bgnValue);
+                    if (isNaN(bgnVal)) return;
+                    if (cur === 'EUR') {
+                        input.value = bgnToEur(bgnVal);
+                    } else {
+                        input.value = bgnVal;
+                    }
+                });
+
+                // 3. Update filter tag suffixes
+                document.querySelectorAll('.price-tag-value').forEach(function (el) {
+                    var bgnVal = parseFloat(el.getAttribute('data-bgn-val'));
+                    if (isNaN(bgnVal)) return;
+                    var suffix = cur === 'EUR'
+                        ? el.getAttribute('data-eur-suffix')
+                        : el.getAttribute('data-bgn-suffix');
+                    if (cur === 'EUR') {
+                        el.textContent = bgnToEur(bgnVal) + ' ' + suffix;
+                    } else {
+                        el.textContent = bgnVal + ' ' + suffix;
+                    }
+                });
+            }
+
+            /**
+             * Before form submission, ensure price inputs always send BGN values
+             * to the backend (converting from EUR if needed).
+             */
+            function interceptFilterForm() {
+                var form = document.getElementById('filter-form');
+                if (!form) return;
+
+                form.addEventListener('htmx:configRequest', function (evt) {
+                    var cur = getCurrency();
+                    if (cur !== 'EUR') return;
+
+                    var params = evt.detail.parameters;
+                    if (params.minPrice) {
+                        var minEur = parseFloat(params.minPrice);
+                        if (!isNaN(minEur)) {
+                            params.minPrice = eurToBgn(minEur).toString();
+                        }
+                    }
+                    if (params.maxPrice) {
+                        var maxEur = parseFloat(params.maxPrice);
+                        if (!isNaN(maxEur)) {
+                            params.maxPrice = eurToBgn(maxEur).toString();
+                        }
+                    }
+                });
+            }
+
+            /**
+             * Also intercept the search form (which also has minPrice/maxPrice hidden inputs).
+             */
+            function interceptSearchForm() {
+                document.querySelectorAll('form[hx-get="/parts"]').forEach(function (form) {
+                    if (form.id === 'filter-form') return; // already handled
+                    form.addEventListener('htmx:configRequest', function (evt) {
+                        var cur = getCurrency();
+                        if (cur !== 'EUR') return;
+
+                        var params = evt.detail.parameters;
+                        if (params.minPrice) {
+                            var minEur = parseFloat(params.minPrice);
+                            if (!isNaN(minEur)) {
+                                params.minPrice = eurToBgn(minEur).toString();
+                            }
+                        }
+                        if (params.maxPrice) {
+                            var maxEur = parseFloat(params.maxPrice);
+                            if (!isNaN(maxEur)) {
+                                params.maxPrice = eurToBgn(maxEur).toString();
+                            }
+                        }
+                    });
+                });
+            }
+
+            /**
+             * When the user manually types a new price in EUR, update the stored BGN value.
+             */
+            function watchPriceInputs() {
+                var minInput = document.getElementById('minPriceInput');
+                var maxInput = document.getElementById('maxPriceInput');
+
+                [minInput, maxInput].forEach(function (input) {
+                    if (!input) return;
+                    input.addEventListener('input', function () {
+                        var cur = getCurrency();
+                        var val = parseFloat(input.value);
+                        if (isNaN(val)) {
+                            delete input.dataset.bgnValue;
+                            return;
+                        }
+                        if (cur === 'EUR') {
+                            input.dataset.bgnValue = eurToBgn(val);
+                        } else {
+                            input.dataset.bgnValue = val;
+                        }
+                    });
+                });
+            }
+
+            function updateThemeToggleIcons() {
+                var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+                var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+                if (!themeToggleDarkIcon || !themeToggleLightIcon) return;
+                
+                if (document.documentElement.classList.contains('dark')) {
+                    themeToggleLightIcon.classList.remove('hidden');
+                    themeToggleDarkIcon.classList.add('hidden');
+                } else {
+                    themeToggleLightIcon.classList.add('hidden');
+                    themeToggleDarkIcon.classList.remove('hidden');
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                applyPrices();
+                syncPriceFilters();
+                interceptFilterForm();
+                interceptSearchForm();
+                watchPriceInputs();
+                
+                var btn = document.getElementById('currency-toggle');
+                if (btn) {
+                    btn.addEventListener('click', function () {
+                        var cur = getCurrency() === 'EUR' ? 'BGN' : 'EUR';
+                        localStorage.setItem('currency', cur);
+                        applyPrices();
+                        syncPriceFilters();
+                        document.dispatchEvent(new CustomEvent('currency-changed', { detail: { currency: cur } }));
+                    });
+                }
+
+                updateThemeToggleIcons();
+                var themeBtn = document.getElementById('theme-toggle');
+                if (themeBtn) {
+                    themeBtn.addEventListener('click', function () {
+                        if (document.documentElement.classList.contains('dark')) {
+                            document.documentElement.classList.remove('dark');
+                            localStorage.setItem('color-theme', 'light');
+                        } else {
+                            document.documentElement.classList.add('dark');
+                            localStorage.setItem('color-theme', 'dark');
+                        }
+                        updateThemeToggleIcons();
+                    });
+                }
+
+                var langBtn = document.getElementById('lang-toggle');
+                if (langBtn) {
+                    langBtn.addEventListener('click', function () {
+                        var currentLang = document.getElementById('lt-label').textContent.trim().toLowerCase();
+                        var newLang = currentLang === 'bg' ? 'en' : 'bg';
+                        var url = new URL(window.location.href);
+                        url.searchParams.set('lang', newLang);
+                        window.location.href = url.toString();
+                    });
+                }
+            });
+
+            document.addEventListener('currency-changed', function () { applyPrices(); syncPriceFilters(); });
+            document.addEventListener('htmx:afterSwap', function () {
+                applyPrices();
+                syncPriceFilters();
+                interceptFilterForm();
+                interceptSearchForm();
+                watchPriceInputs();
+            });
+        })();
+    </script>
+</nav>

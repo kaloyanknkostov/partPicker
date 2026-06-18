@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220" role="img" aria-label="GPU">
+  <rect width="320" height="220" fill="#f1f5f9"/>
+  <rect x="44" y="62" width="214" height="96" rx="8" fill="#1e293b"/>
+  <rect x="258" y="84" width="26" height="54" fill="#64748b"/>
+  <circle cx="100" cy="110" r="32" fill="#334155"/>
+  <circle cx="100" cy="110" r="18" fill="#94a3b8"/>
+  <circle cx="184" cy="110" r="32" fill="#334155"/>
+  <circle cx="184" cy="110" r="18" fill="#94a3b8"/>
+  <rect x="70" y="158" width="120" height="12" fill="#facc15"/>
+  <text x="152" y="48" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#0f172a">GPU</text>
+</svg>

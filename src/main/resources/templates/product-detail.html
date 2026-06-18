@@ -1,0 +1,102 @@
+<!doctype html>
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${product.name}">Product</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        ink: '#172026',
+                        mint: '#0f766e',
+                        signal: '#dc2626',
+                        gold: '#b7791f'
+                    }
+                }
+            }
+        }
+    </script>
+    <script>
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && !window.matchMedia('(prefers-color-scheme: light)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/webjars/htmx.org/dist/htmx.min.js" defer></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200 dark:bg-slate-900 dark:text-slate-100">
+<div th:replace="~{fragments/nav :: nav}"></div>
+
+<main class="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:px-8">
+    <section class="space-y-6">
+        <a href="/parts" class="text-sm font-semibold text-teal-700 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300" th:text="#{product_detail.back}">← Части</a>
+
+        <article class="grid gap-6 border border-slate-200 bg-white p-5 shadow-sm md:grid-cols-[260px_1fr] dark:border-slate-800 dark:bg-slate-950">
+            <div class="flex h-64 items-center justify-center bg-slate-50 dark:bg-slate-900">
+                <img th:src="${product.imageOrPlaceholder()}" th:alt="${product.name}" class="max-h-56 max-w-full object-contain">
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="${product.category.label()}">Category</p>
+                    <h1 class="mt-1 text-2xl font-bold text-slate-950 dark:text-slate-100" th:text="${product.name}">Product</h1>
+                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400" th:text="${product.manufacturer ?: #messages.msg('product_detail.unknown_manufacturer')}">Brand</p>
+                </div>
+
+                <div class="flex flex-wrap items-end gap-4">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500 dark:text-slate-400" th:text="#{product_detail.lowest_price}">Най-ниска цена</p>
+                        <span class="price-display text-3xl font-bold text-slate-950 dark:text-slate-100">
+                            <span class="price-eur" th:text="${@moneyParser.formatEur(product.lowestPriceEurMinor)}">0 €</span>
+                            <span class="price-bgn" th:text="${@moneyParser.formatBgn(product.lowestPriceBgnMinor)}">0 лв.</span>
+                        </span>
+                    </div>
+                    <form action="/builds/items" method="post">
+                        <input type="hidden" name="productId" th:value="${product.id}">
+                        <button type="submit" class="h-11 bg-teal-700 px-4 text-sm font-semibold text-white hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500" th:text="#{product_detail.add_to_build}">Добави към конфигурацията</button>
+                    </form>
+                </div>
+
+                <dl class="grid gap-3 sm:grid-cols-2">
+                    <div th:each="spec : ${product.specs}" class="border border-slate-100 p-3 dark:border-slate-800">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="${#messages.msgOrNull('spec.' + spec.specKey) != null ? #messages.msg('spec.' + spec.specKey) : spec.specKey}">key</dt>
+                        <dd class="mt-1 text-sm font-medium text-slate-900 dark:text-slate-200" th:text="${spec.specValue}">value</dd>
+                    </div>
+                </dl>
+            </div>
+        </article>
+
+        <section class="border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
+            <div class="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+                <h2 class="text-base font-semibold text-slate-950 dark:text-slate-100" th:text="#{product_detail.offers}">Оферти</h2>
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                <div th:if="${product.offers.empty}" class="px-4 py-6 text-sm text-slate-500 dark:text-slate-400" th:text="#{product_detail.no_offers}">Няма запазени оферти.</div>
+                <div th:each="offer : ${product.offers}" class="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+                    <div>
+                        <p class="font-semibold text-slate-950 dark:text-slate-100" th:text="${offer.merchant.name}">Merchant</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400" th:text="${offer.availability ?: #messages.msg('product_detail.availability_unknown')}">availability</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="price-display text-lg font-bold text-slate-950 dark:text-slate-100">
+                            <span class="price-eur" th:text="${@moneyParser.formatEur(offer.priceEurMinor)}">0 €</span>
+                            <span class="price-bgn" th:text="${@moneyParser.formatBgn(offer.priceBgnMinor)}">0 лв.</span>
+                        </span>
+                        <a th:if="${offer.offerUrl != null}" th:href="${offer.offerUrl}" rel="nofollow noopener" target="_blank" class="bg-slate-950 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800 dark:bg-slate-850 dark:text-slate-100 dark:hover:bg-teal-700" th:text="#{product_detail.go_to_store}">Към магазина</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </section>
+
+    <div class="lg:sticky lg:top-6 lg:self-start">
+        <div th:replace="~{fragments/build-panel :: buildPanel}"></div>
+    </div>
+</main>
+</body>
+</html>

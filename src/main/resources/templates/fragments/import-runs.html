@@ -1,0 +1,30 @@
+<section th:fragment="importRuns" id="runs" class="overflow-hidden border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-950">
+    <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-900/60 dark:text-slate-400">
+        <tr>
+            <th class="px-4 py-3" th:text="#{import.runs.source}">Източник</th>
+            <th class="px-4 py-3" th:text="#{import.runs.category}">Категория</th>
+            <th class="px-4 py-3" th:text="#{import.runs.status}">Статус</th>
+            <th class="px-4 py-3" th:text="#{import.runs.processed}">Обработени</th>
+            <th class="px-4 py-3" th:text="#{import.runs.message}">Съобщение</th>
+            <th class="px-4 py-3" th:text="#{import.runs.finished}">Край</th>
+        </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+        <tr th:if="${runs.empty}">
+            <td colspan="6" class="px-4 py-8 text-center text-slate-500 dark:text-slate-400" th:text="#{import.runs.empty}">Няма импорти.</td>
+        </tr>
+        <tr th:each="run : ${runs}">
+            <td class="px-4 py-3 font-medium text-slate-950 dark:text-slate-100" th:text="${run.source.label()}">Source</td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300" th:text="${run.category != null ? run.category.label() : '-'}">Category</td>
+            <td class="px-4 py-3">
+                <span th:text="${run.status}"
+                      th:class="${run.status.name() == 'SUCCESS' ? 'bg-teal-100 text-teal-800 dark:bg-teal-950/40 dark:text-teal-400' : (run.status.name() == 'FAILED' ? 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-400' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400')} + ' px-2 py-1 text-xs font-semibold'">SUCCESS</span>
+            </td>
+            <td class="px-4 py-3 text-slate-700 dark:text-slate-300" th:text="${run.processedCount + ' / +' + run.createdCount + ' / ~' + run.updatedCount}">0</td>
+            <td class="max-w-lg px-4 py-3 text-slate-600 dark:text-slate-400" th:text="${run.message}">message</td>
+            <td class="px-4 py-3 text-slate-500 dark:text-slate-400" th:text="${run.finishedAt != null ? #temporals.format(run.finishedAt, 'dd.MM HH:mm:ss') : '-'}">time</td>
+        </tr>
+        </tbody>
+    </table>
+</section>
