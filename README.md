@@ -4,6 +4,12 @@ A PC part picker for Bulgarian prices. Browse components, compare merchant offer
 
 Built with Java 21, Spring Boot, PostgreSQL, Flyway, Thymeleaf, HTMX, and Tailwind CSS.
 
+<p align="center">
+  <img src="docs/builder.png" alt="System builder with selected CPU and motherboard" width="48%" />
+  &nbsp;
+  <img src="docs/parts.png" alt="CPU catalog with filters and build sidebar" width="48%" />
+</p>
+
 ## Motivation
 
 Building a PC in Bulgaria usually means opening five shop tabs, converting prices in your head, and hoping the CPU you liked actually fits the motherboard you almost bought. International pickers are polished, but their catalogs and pricing rarely match what you can actually order locally.

@@ -13,6 +13,12 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$PROJECT_DIR"
 
+# Avoid clashing with a system PostgreSQL on 5432 / another app on 8080.
+POSTGRES_HOST_PORT="${POSTGRES_HOST_PORT:-5433}"
+APP_PORT="${APP_PORT:-8080}"
+export POSTGRES_HOST_PORT
+export SPRING_DATASOURCE_URL="${SPRING_DATASOURCE_URL:-jdbc:postgresql://localhost:${POSTGRES_HOST_PORT}/pcpartpicker_bg}"
+
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -91,12 +97,13 @@ fi
 
 # ─── Start Spring Boot ───────────────────────────────────────
 echo ""
-info "Starting Spring Boot application..."
-info "Admin console:  http://localhost:8080/admin/imports"
-info "Part catalog:   http://localhost:8080/parts"
-info "Build list:     http://localhost:8080/list"
+info "Starting Spring Boot application on port ${APP_PORT}..."
+info "Postgres (Docker): localhost:${POSTGRES_HOST_PORT}"
+info "Admin console:  http://localhost:${APP_PORT}/admin/imports"
+info "Part catalog:   http://localhost:${APP_PORT}/parts"
+info "Build list:     http://localhost:${APP_PORT}/list"
 echo ""
 log "Press Ctrl+C to stop the application."
 echo ""
 
-mvn spring-boot:run
+mvn spring-boot:run -Dspring-boot.run.arguments="--server.port=${APP_PORT}"

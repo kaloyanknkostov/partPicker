@@ -21,7 +21,10 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "products", uniqueConstraints = @UniqueConstraint(name = "uk_products_source_key", columnNames = {"source", "source_product_id"}))
@@ -132,12 +135,37 @@ public class Product {
     }
 
     public void replaceOffers(List<Offer> replacementOffers) {
-        offers.clear();
-        replacementOffers.forEach(offer -> {
-            offer.attachTo(this);
-            offers.add(offer);
+        List<Offer> incoming = replacementOffers == null ? List.of() : replacementOffers;
+        Set<Long> incomingMerchantIds = incoming.stream()
+                .map(Offer::getMerchant)
+                .filter(Objects::nonNull)
+                .map(Merchant::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        offers.removeIf(existing -> {
+            Long merchantId = existing.getMerchant() == null ? null : existing.getMerchant().getId();
+            return merchantId == null || !incomingMerchantIds.contains(merchantId);
         });
+
+        for (Offer replacement : incoming) {
+            Optional<Offer> existing = offers.stream()
+                    .filter(offer -> sameMerchant(offer, replacement))
+                    .findFirst();
+            if (existing.isPresent()) {
+                existing.get().updateFrom(replacement);
+            } else {
+                replacement.attachTo(this);
+                offers.add(replacement);
+            }
+        }
         refreshLowestPrices();
+    }
+
+    private static boolean sameMerchant(Offer left, Offer right) {
+        Long leftId = left.getMerchant() == null ? null : left.getMerchant().getId();
+        Long rightId = right.getMerchant() == null ? null : right.getMerchant().getId();
+        return leftId != null && leftId.equals(rightId);
     }
 
     public void refreshLowestPrices() {

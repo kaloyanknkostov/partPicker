@@ -66,6 +66,17 @@ public class Offer {
         this.product = product;
     }
 
+    void updateFrom(Offer other) {
+        this.merchant = other.merchant;
+        this.title = other.title;
+        this.priceBgnMinor = other.priceBgnMinor;
+        this.priceEurMinor = other.priceEurMinor;
+        this.availability = other.availability;
+        this.deliveryInfo = other.deliveryInfo;
+        this.offerUrl = other.offerUrl;
+        this.lastSeenAt = OffsetDateTime.now();
+    }
+
     public Long getId() {
         return id;
     }
