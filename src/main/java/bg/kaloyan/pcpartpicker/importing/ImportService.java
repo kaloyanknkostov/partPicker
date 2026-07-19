@@ -12,6 +12,7 @@ import bg.kaloyan.pcpartpicker.repository.ImportRunRepository;
 import bg.kaloyan.pcpartpicker.repository.MerchantRepository;
 import bg.kaloyan.pcpartpicker.repository.PriceSnapshotRepository;
 import bg.kaloyan.pcpartpicker.repository.ProductRepository;
+import bg.kaloyan.pcpartpicker.service.UrlPolicy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -101,8 +102,8 @@ public class ImportService {
                 candidate.name(),
                 candidate.manufacturer(),
                 candidate.model(),
-                candidate.sourceUrl(),
-                candidate.imageUrl(),
+                safeUrl(candidate.sourceUrl()),
+                safeUrl(candidate.imageUrl()),
                 candidate.rating(),
                 candidate.shopCount(),
                 importedAt
@@ -113,8 +114,8 @@ public class ImportService {
                 .map(offer -> toOffer(candidate.source(), offer))
                 .toList());
         if (candidate.priceBgnMinor() != null && product.getOffers().isEmpty()) {
-            Merchant merchant = merchant(candidate.source(), candidate.source().label(), candidate.sourceUrl());
-            product.replaceOffers(List.of(new Offer(merchant, candidate.name(), candidate.priceBgnMinor(), candidate.priceEurMinor(), "импортирана цена", null, candidate.sourceUrl())));
+            Merchant merchant = merchant(candidate.source(), candidate.source().label(), safeUrl(candidate.sourceUrl()));
+            product.replaceOffers(List.of(new Offer(merchant, candidate.name(), candidate.priceBgnMinor(), candidate.priceEurMinor(), "импортирана цена", null, safeUrl(candidate.sourceUrl()))));
         }
         product = productRepository.save(product);
         if (product.getLowestPriceBgnMinor() != null || product.getLowestPriceEurMinor() != null) {
@@ -125,8 +126,8 @@ public class ImportService {
 
     private Offer toOffer(SourceType source, ExternalOfferCandidate candidate) {
         String merchantName = candidate.merchantName() == null || candidate.merchantName().isBlank() ? source.label() : candidate.merchantName();
-        Merchant merchant = merchant(source, merchantName, candidate.merchantUrl());
-        return new Offer(merchant, candidate.title(), candidate.priceBgnMinor(), candidate.priceEurMinor(), candidate.availability(), candidate.deliveryInfo(), candidate.offerUrl());
+        Merchant merchant = merchant(source, merchantName, safeUrl(candidate.merchantUrl()));
+        return new Offer(merchant, candidate.title(), candidate.priceBgnMinor(), candidate.priceEurMinor(), candidate.availability(), candidate.deliveryInfo(), safeUrl(candidate.offerUrl()));
     }
 
     private Merchant merchant(SourceType source, String name, String websiteUrl) {
@@ -140,5 +141,9 @@ public class ImportService {
 
     public List<ImportRun> recentRuns() {
         return importRunRepository.findTop20ByOrderByStartedAtDesc();
+    }
+
+    private String safeUrl(String url) {
+        return UrlPolicy.safeHttpUrl(url).orElse(null);
     }
 }

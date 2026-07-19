@@ -42,9 +42,30 @@ class UserServiceTest {
         String email = "test@example.com";
         when(userRepository.existsByEmailIgnoreCase(email)).thenReturn(true);
 
-        assertThatThrownBy(() -> userService.register(email, "pass", "Name"))
+        assertThatThrownBy(() -> userService.register(email, "password123", "Name"))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Email already registered");
+    }
+
+    @Test
+    void rejectsMalformedEmailWithoutSubstringFailure() {
+        assertThatThrownBy(() -> userService.register("not-an-email", "password123", null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Invalid email address");
+    }
+
+    @Test
+    void rejectsShortPasswords() {
+        assertThatThrownBy(() -> userService.register("test@example.com", "short", "Name"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Password must be at least 8 characters");
+    }
+
+    @Test
+    void rejectsOverlongDisplayName() {
+        assertThatThrownBy(() -> userService.register("test@example.com", "password123", "a".repeat(121)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Display name must be 120 characters or fewer");
     }
 
     @Test

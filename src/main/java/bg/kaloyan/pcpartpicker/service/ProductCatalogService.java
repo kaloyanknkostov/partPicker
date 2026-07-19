@@ -20,6 +20,7 @@ import java.util.TreeMap;
 
 @Service
 public class ProductCatalogService {
+    private static final int MAX_QUERY_LENGTH = 120;
 
     private final ProductRepository productRepository;
     private final CompatibilityService compatibilityService;
@@ -37,7 +38,7 @@ public class ProductCatalogService {
                 predicates.add(criteriaBuilder.equal(root.get("category"), category));
             }
             if (query != null && !query.isBlank()) {
-                String like = "%" + query.toLowerCase(Locale.ROOT).trim() + "%";
+                String like = "%" + normalizeQuery(query) + "%";
                 Predicate nameMatches = criteriaBuilder.like(criteriaBuilder.lower(root.get("name")), like);
                 Predicate manufacturerMatches = criteriaBuilder.like(criteriaBuilder.lower(root.get("manufacturer")), like);
                 Predicate modelMatches = criteriaBuilder.like(criteriaBuilder.lower(root.get("model")), like);
@@ -72,7 +73,7 @@ public class ProductCatalogService {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(criteriaBuilder.equal(root.get("category"), category));
             if (query != null && !query.isBlank()) {
-                String like = "%" + query.toLowerCase(Locale.ROOT).trim() + "%";
+                String like = "%" + normalizeQuery(query) + "%";
                 Predicate nameMatches = criteriaBuilder.like(criteriaBuilder.lower(root.get("name")), like);
                 Predicate manufacturerMatches = criteriaBuilder.like(criteriaBuilder.lower(root.get("manufacturer")), like);
                 Predicate modelMatches = criteriaBuilder.like(criteriaBuilder.lower(root.get("model")), like);
@@ -159,7 +160,15 @@ public class ProductCatalogService {
             }
         }
 
-        int start = (int) pageable.getOffset();
+        long offset = pageable.getOffset();
+        if (offset >= filtered.size()) {
+            return new org.springframework.data.domain.PageImpl<>(
+                    List.of(),
+                    pageable,
+                    filtered.size()
+            );
+        }
+        int start = (int) offset;
         int end = Math.min((start + pageable.getPageSize()), filtered.size());
 
         List<Product> pageList = List.of();
@@ -332,6 +341,11 @@ public class ProductCatalogService {
         } catch (Exception e) {
             return 0;
         }
+    }
+
+    private String normalizeQuery(String query) {
+        String normalized = query.toLowerCase(Locale.ROOT).trim();
+        return normalized.length() <= MAX_QUERY_LENGTH ? normalized : normalized.substring(0, MAX_QUERY_LENGTH);
     }
 
     @Transactional(readOnly = true)

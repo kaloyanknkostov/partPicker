@@ -31,6 +31,11 @@ public class CompatibilityService {
                 public java.util.List<java.util.Locale> getCandidateLocales(String name, java.util.Locale locale) {
                     return java.util.Arrays.asList(locale, java.util.Locale.ROOT);
                 }
+
+                @Override
+                public java.util.Locale getFallbackLocale(String name, java.util.Locale locale) {
+                    return null;
+                }
             });
             String pattern = bundle.getString(key);
             return java.text.MessageFormat.format(pattern, args);

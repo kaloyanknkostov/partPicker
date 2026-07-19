@@ -11,21 +11,23 @@
     </div>
 
     <div class="mt-4 space-y-2">
-        <div th:each="category : ${categories}" th:with="selected=${buildSummary.build().productFor(category).orElse(null)}" class="border border-slate-100 p-3 dark:border-slate-800">
+        <div th:each="category : ${categories}" th:with="selectedItem=${buildSummary.build().itemFor(category).orElse(null)}, selected=${selectedItem != null ? selectedItem.product : null}" class="border border-slate-100 p-3 dark:border-slate-800">
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="${category.label()}">Категория</p>
                     <p th:if="${selected != null}" class="truncate text-sm font-medium text-slate-950 dark:text-slate-100" th:text="${selected.name}">Продукт</p>
+                    <p th:if="${selectedItem != null && selectedItem.preferredOffer != null}" class="mt-0.5 text-xs text-slate-500 dark:text-slate-400" th:text="${selectedItem.preferredOffer.merchant.name}">Store</p>
                     <p th:if="${selected == null}" class="text-sm text-slate-400 dark:text-slate-500" th:text="#{build_panel.not_selected}">Не е избрано</p>
                 </div>
                 <form th:if="${selected != null}" hx-post="/builds/items/remove" hx-target="#build-panel" hx-swap="outerHTML" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <input type="hidden" name="category" th:value="${category.name()}">
                     <button type="submit" class="text-sm font-semibold text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300" th:text="#{build_panel.remove}">Махни</button>
                 </form>
             </div>
             <span th:if="${selected != null}" class="price-display mt-1 text-sm font-semibold text-slate-900 dark:text-slate-200">
-                <span class="price-eur" th:text="${@moneyParser.formatEur(selected.lowestPriceEurMinor)}">0 €</span>
-                <span class="price-bgn" th:text="${@moneyParser.formatBgn(selected.lowestPriceBgnMinor)}">0 лв.</span>
+                <span class="price-eur" th:text="${@moneyParser.formatEur(selectedItem.priceEurMinor())}">0 €</span>
+                <span class="price-bgn" th:text="${@moneyParser.formatBgn(selectedItem.priceBgnMinor())}">0 лв.</span>
             </span>
         </div>
     </div>

@@ -1,5 +1,6 @@
 package bg.kaloyan.pcpartpicker.domain;
 
+import bg.kaloyan.pcpartpicker.service.UrlPolicy;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -11,6 +12,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.OffsetDateTime;
+import java.util.Optional;
 
 @Entity
 @Table(name = "offers")
@@ -68,6 +70,10 @@ public class Offer {
         return id;
     }
 
+    public Product getProduct() {
+        return product;
+    }
+
     public Merchant getMerchant() {
         return merchant;
     }
@@ -94,6 +100,10 @@ public class Offer {
 
     public String getOfferUrl() {
         return offerUrl;
+    }
+
+    public Optional<String> safeOfferUrl() {
+        return UrlPolicy.safeHttpUrl(offerUrl);
     }
 
     public OffsetDateTime getLastSeenAt() {

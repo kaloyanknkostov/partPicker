@@ -27,8 +27,8 @@ server:
 
 app:
   admin:
-    username: ${APP_ADMIN_USERNAME:admin}
-    password: ${APP_ADMIN_PASSWORD:admin}
+    username: ${APP_ADMIN_USERNAME:}
+    password: ${APP_ADMIN_PASSWORD:}
   seed:
     enabled: ${APP_SEED_ENABLED:true}
   sources:

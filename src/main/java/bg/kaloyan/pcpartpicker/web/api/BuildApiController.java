@@ -29,13 +29,18 @@ public class BuildApiController {
                     summary.build().getPublicId(),
                     summary.totalBgnMinor(),
                     summary.build().getItems().stream()
-                            .map(item -> new BuildItemDto(item.getCategory().name(), item.getProduct().getName(), item.getProduct().getLowestPriceBgnMinor()))
+                            .map(item -> new BuildItemDto(
+                                    item.getCategory().name(),
+                                    item.getProduct().getName(),
+                                    item.priceBgnMinor(),
+                                    item.getPreferredOffer() == null ? null : item.getPreferredOffer().getMerchant().getName()
+                            ))
                             .toList(),
                     summary.issues()
             );
         }
     }
 
-    public record BuildItemDto(String category, String productName, Long priceBgnMinor) {
+    public record BuildItemDto(String category, String productName, Long priceBgnMinor, String merchant) {
     }
 }

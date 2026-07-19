@@ -1,9 +1,11 @@
 package bg.kaloyan.pcpartpicker.service;
 
 import bg.kaloyan.pcpartpicker.domain.AppUser;
+import bg.kaloyan.pcpartpicker.domain.Offer;
 import bg.kaloyan.pcpartpicker.domain.PartCategory;
 import bg.kaloyan.pcpartpicker.domain.PcBuild;
 import bg.kaloyan.pcpartpicker.domain.Product;
+import bg.kaloyan.pcpartpicker.repository.OfferRepository;
 import bg.kaloyan.pcpartpicker.repository.PcBuildRepository;
 import bg.kaloyan.pcpartpicker.repository.ProductRepository;
 import org.springframework.stereotype.Service;
@@ -13,14 +15,17 @@ import java.util.List;
 
 @Service
 public class BuildService {
+    private static final int MAX_BUILD_NAME_LENGTH = 160;
 
     private final PcBuildRepository buildRepository;
     private final ProductRepository productRepository;
+    private final OfferRepository offerRepository;
     private final CompatibilityService compatibilityService;
 
-    public BuildService(PcBuildRepository buildRepository, ProductRepository productRepository, CompatibilityService compatibilityService) {
+    public BuildService(PcBuildRepository buildRepository, ProductRepository productRepository, OfferRepository offerRepository, CompatibilityService compatibilityService) {
         this.buildRepository = buildRepository;
         this.productRepository = productRepository;
+        this.offerRepository = offerRepository;
         this.compatibilityService = compatibilityService;
     }
 
@@ -30,6 +35,9 @@ public class BuildService {
                 .orElseGet(() -> buildRepository.save(new PcBuild(sessionId)));
         build.getItems().forEach(item -> {
             item.getProduct().getSpecs().size();
+            if (item.getPreferredOffer() != null) {
+                item.getPreferredOffer().getMerchant().getName();
+            }
         });
         return build;
     }
@@ -40,6 +48,17 @@ public class BuildService {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
         build.replaceCategory(product);
+        return buildRepository.save(build);
+    }
+
+    @Transactional
+    public PcBuild addOffer(String sessionId, Long offerId) {
+        PcBuild build = currentBuild(sessionId);
+        Offer offer = offerRepository.findById(offerId)
+                .orElseThrow(() -> new IllegalArgumentException("Offer not found: " + offerId));
+        Product product = offerProduct(offer);
+        product.getSpecs().size();
+        build.replaceCategory(product, offer);
         return buildRepository.save(build);
     }
 
@@ -64,13 +83,16 @@ public class BuildService {
         build.getItems().forEach(item -> {
             item.getProduct().getSpecs().size();
             item.getProduct().getOffers().size();
+            if (item.getPreferredOffer() != null) {
+                item.getPreferredOffer().getMerchant().getName();
+            }
         });
         Long totalBgn = build.getItems().stream()
-                .map(item -> item.getProduct().getLowestPriceBgnMinor())
+                .map(bg.kaloyan.pcpartpicker.domain.BuildItem::priceBgnMinor)
                 .filter(price -> price != null && price > 0)
                 .reduce(0L, Long::sum);
         Long totalEur = build.getItems().stream()
-                .map(item -> item.getProduct().getLowestPriceEurMinor())
+                .map(bg.kaloyan.pcpartpicker.domain.BuildItem::priceEurMinor)
                 .filter(price -> price != null && price > 0)
                 .reduce(0L, Long::sum);
         return new BuildSummary(build, totalBgn, totalEur,
@@ -94,12 +116,13 @@ public class BuildService {
 
     @Transactional
     public void saveCurrentBuildForUser(String sessionId, AppUser user, String buildName) {
+        String cleanName = cleanBuildName(buildName);
         PcBuild sessionBuild = currentBuild(sessionId);
         // Create a new named build for the user, copying the items
         PcBuild savedBuild = new PcBuild(user);
-        savedBuild.setName(buildName != null && !buildName.isBlank() ? buildName.trim() : "Saved Build");
+        savedBuild.setName(cleanName);
         for (var item : sessionBuild.getItems()) {
-            savedBuild.replaceCategory(item.getProduct());
+            savedBuild.replaceCategory(item.getProduct(), item.getPreferredOffer());
         }
         buildRepository.save(savedBuild);
     }
@@ -127,9 +150,26 @@ public class BuildService {
             sessionBuild.removeCategory(cat);
         }
         for (var item : savedBuild.getItems()) {
-            sessionBuild.replaceCategory(item.getProduct());
+            sessionBuild.replaceCategory(item.getProduct(), item.getPreferredOffer());
         }
         sessionBuild.setName(savedBuild.getName());
         buildRepository.save(sessionBuild);
+    }
+
+    private String cleanBuildName(String buildName) {
+        if (buildName == null || buildName.isBlank()) {
+            return "Saved Build";
+        }
+        String cleanName = buildName.trim();
+        if (cleanName.length() > MAX_BUILD_NAME_LENGTH) {
+            throw new IllegalArgumentException("Build name must be " + MAX_BUILD_NAME_LENGTH + " characters or fewer");
+        }
+        return cleanName;
+    }
+
+    private Product offerProduct(Offer offer) {
+        Product product = offer.getProduct();
+        product.getOffers().size();
+        return product;
     }
 }

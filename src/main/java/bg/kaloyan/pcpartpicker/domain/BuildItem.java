@@ -35,6 +35,10 @@ public class BuildItem {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "offer_id")
+    private Offer preferredOffer;
+
     @Column(nullable = false)
     private OffsetDateTime createdAt = OffsetDateTime.now();
 
@@ -42,9 +46,14 @@ public class BuildItem {
     }
 
     public BuildItem(PcBuild build, PartCategory category, Product product) {
+        this(build, category, product, null);
+    }
+
+    public BuildItem(PcBuild build, PartCategory category, Product product, Offer preferredOffer) {
         this.build = build;
         this.category = category;
         this.product = product;
+        this.preferredOffer = preferredOffer;
     }
 
     public Long getId() {
@@ -59,7 +68,28 @@ public class BuildItem {
         return product;
     }
 
+    public Offer getPreferredOffer() {
+        return preferredOffer;
+    }
+
+    public Long priceBgnMinor() {
+        return preferredOffer != null && preferredOffer.getPriceBgnMinor() != null
+                ? preferredOffer.getPriceBgnMinor()
+                : product.getLowestPriceBgnMinor();
+    }
+
+    public Long priceEurMinor() {
+        return preferredOffer != null && preferredOffer.getPriceEurMinor() != null
+                ? preferredOffer.getPriceEurMinor()
+                : product.getLowestPriceEurMinor();
+    }
+
     void replaceProduct(Product product) {
+        replaceProduct(product, null);
+    }
+
+    void replaceProduct(Product product, Offer preferredOffer) {
         this.product = product;
+        this.preferredOffer = preferredOffer;
     }
 }

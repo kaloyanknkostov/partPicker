@@ -3,6 +3,7 @@ package bg.kaloyan.pcpartpicker.web.api;
 import bg.kaloyan.pcpartpicker.domain.PartCategory;
 import bg.kaloyan.pcpartpicker.domain.Product;
 import bg.kaloyan.pcpartpicker.service.ProductCatalogService;
+import bg.kaloyan.pcpartpicker.service.UrlPolicy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -16,6 +17,8 @@ import java.util.Map;
 
 @RestController
 public class ProductApiController {
+    private static final int MAX_PAGE = 500;
+    private static final int MAX_QUERY_LENGTH = 120;
 
     private final ProductCatalogService catalogService;
 
@@ -29,7 +32,7 @@ public class ProductApiController {
             @RequestParam(defaultValue = "") String q,
             @RequestParam(defaultValue = "0") int page
     ) {
-        return catalogService.search(category, q, PageRequest.of(Math.max(page, 0), 20, Sort.by(Sort.Order.asc("lowestPriceBgnMinor").nullsLast())))
+        return catalogService.search(category, cleanQuery(q), PageRequest.of(clampPage(page), 20, Sort.by(Sort.Order.asc("lowestPriceBgnMinor").nullsLast())))
                 .map(ProductSummaryDto::from);
     }
 
@@ -54,7 +57,7 @@ public class ProductApiController {
                     product.getName(),
                     product.getManufacturer(),
                     product.getLowestPriceBgnMinor(),
-                    product.getSourceUrl(),
+                    UrlPolicy.safeHttpUrl(product.getSourceUrl()).orElse(null),
                     product.imageOrPlaceholder()
             );
         }
@@ -90,8 +93,20 @@ public class ProductApiController {
                     offer.getMerchant().getName(),
                     offer.getPriceBgnMinor(),
                     offer.getPriceEurMinor(),
-                    offer.getOfferUrl()
+                    offer.safeOfferUrl().orElse(null)
             );
         }
+    }
+
+    private int clampPage(int page) {
+        return Math.max(0, Math.min(page, MAX_PAGE));
+    }
+
+    private String cleanQuery(String query) {
+        if (query == null) {
+            return "";
+        }
+        String trimmed = query.trim();
+        return trimmed.length() <= MAX_QUERY_LENGTH ? trimmed : trimmed.substring(0, MAX_QUERY_LENGTH);
     }
 }

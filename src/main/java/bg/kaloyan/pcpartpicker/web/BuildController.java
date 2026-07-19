@@ -22,12 +22,19 @@ public class BuildController {
 
     @PostMapping("/builds/items")
     public String add(
-            @RequestParam Long productId,
+            @RequestParam(required = false) Long productId,
+            @RequestParam(required = false) Long offerId,
             @RequestHeader(name = "HX-Request", required = false) String hxRequest,
             HttpSession session,
             Model model
     ) {
-        buildService.addProduct(session.getId(), productId);
+        if (offerId != null) {
+            buildService.addOffer(session.getId(), offerId);
+        } else if (productId != null) {
+            buildService.addProduct(session.getId(), productId);
+        } else {
+            throw new IllegalArgumentException("Missing product or offer");
+        }
         model.addAttribute("categories", PartCategory.values());
         model.addAttribute("buildSummary", buildService.currentSummary(session.getId()));
         if (!"true".equalsIgnoreCase(hxRequest)) {

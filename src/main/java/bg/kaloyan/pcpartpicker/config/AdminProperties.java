@@ -1,13 +1,25 @@
 package bg.kaloyan.pcpartpicker.config;
 
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.validation.annotation.Validated;
 
-@Validated
 @ConfigurationProperties(prefix = "app.admin")
 public record AdminProperties(
-        @NotBlank String username,
-        @NotBlank String password
+        String username,
+        String password
 ) {
+    public AdminProperties {
+        username = username == null ? "" : username.trim();
+        password = password == null ? "" : password;
+        if (hasText(username) != hasText(password)) {
+            throw new IllegalArgumentException("Both app.admin.username and app.admin.password must be set to enable the bootstrap admin user");
+        }
+    }
+
+    public boolean enabled() {
+        return hasText(username) && hasText(password);
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
 }

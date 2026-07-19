@@ -40,6 +40,7 @@
               hx-target="#runs"
               hx-swap="outerHTML"
               method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <label>
                 <span class="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400" th:text="#{import.source}">Източник</span>
                 <select name="source" class="h-11 w-full border border-slate-300 px-3 text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">

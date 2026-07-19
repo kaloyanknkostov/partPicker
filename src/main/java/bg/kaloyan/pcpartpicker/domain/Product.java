@@ -1,5 +1,6 @@
 package bg.kaloyan.pcpartpicker.domain;
 
+import bg.kaloyan.pcpartpicker.service.UrlPolicy;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -166,10 +167,7 @@ public class Product {
     }
 
     public String imageOrPlaceholder() {
-        if (imageUrl != null && !imageUrl.isBlank()) {
-            return imageUrl;
-        }
-        return category.placeholderImage();
+        return UrlPolicy.safeHttpUrl(imageUrl).orElse(category.placeholderImage());
     }
 
     public Long getId() {

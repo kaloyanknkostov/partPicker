@@ -31,7 +31,8 @@
     <script src="/webjars/htmx.org/dist/htmx.min.js" defer></script>
     <script>
         function clearFilterCheckbox(name, value) {
-            const cb = document.querySelector(`input[name="${name}"][value="${value}"]`);
+            const cb = Array.from(document.querySelectorAll('#filter-form input[type="checkbox"]'))
+                .find(input => input.name === name && input.value === value);
             if (cb) {
                 cb.checked = false;
                 cb.dispatchEvent(new Event('change', { bubbles: true }));
@@ -47,7 +48,8 @@
                 }
                 return;
             }
-            const input = document.querySelector(`input[name="${name}"]`);
+            const input = Array.from(document.querySelectorAll('#filter-form input'))
+                .find(candidate => candidate.name === name);
             if (input) {
                 input.value = '';
                 input.dispatchEvent(new Event('change', { bubbles: true }));

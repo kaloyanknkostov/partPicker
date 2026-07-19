@@ -22,7 +22,6 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/profile/**").hasRole("USER")
                         .anyRequest().permitAll())
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/builds/**", "/admin/imports"))
                 .formLogin(login -> login
                         .loginPage("/login")
                         .defaultSuccessUrl("/", false)
@@ -36,7 +35,7 @@ public class SecurityConfig {
     UserDetailsService userDetailsService(AppUserRepository userRepository, AdminProperties adminProperties, PasswordEncoder passwordEncoder) {
         return username -> {
             // Check if it's the admin user first
-            if (username.equals(adminProperties.username())) {
+            if (adminProperties.enabled() && username.equals(adminProperties.username())) {
                 return User.withUsername(adminProperties.username())
                         .password(passwordEncoder.encode(adminProperties.password()))
                         .roles("ADMIN", "USER")

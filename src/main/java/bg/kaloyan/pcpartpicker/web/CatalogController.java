@@ -19,6 +19,19 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class CatalogController {
+    private static final int MAX_PAGE = 500;
+    private static final int MAX_QUERY_LENGTH = 120;
+    private static final int MAX_FILTER_VALUES = 20;
+    private static final int MAX_FILTER_VALUE_LENGTH = 120;
+    private static final java.util.Set<String> ALLOWED_SORTS = java.util.Set.of(
+            "name", "name_asc", "name_desc",
+            "rating", "rating_asc", "rating_desc",
+            "price", "price_asc", "price_desc",
+            "newest", "socket_asc", "socket_desc",
+            "cores_asc", "cores_desc",
+            "tdp_watts_asc", "tdp_watts_desc",
+            "tdp_asc", "tdp_desc"
+    );
 
     private final ProductCatalogService catalogService;
     private final BuildService buildService;
@@ -44,23 +57,26 @@ public class CatalogController {
             HttpSession session,
             Model model
     ) {
-        // Strip 'lang' from allParams so it is not treated as a product spec filter
-        MultiValueMap<String, String> filteredParams = new LinkedMultiValueMap<>(allParams);
-        filteredParams.remove("lang");
+        String cleanQuery = cleanQuery(q);
+        String cleanSort = cleanSort(sort);
+        int cleanPage = clampPage(page);
+        Double cleanMinPrice = cleanPrice(minPrice);
+        Double cleanMaxPrice = cleanPrice(maxPrice);
+        MultiValueMap<String, String> filteredParams = safeParams(allParams, category, cleanQuery, cleanSort, compatible, cleanMinPrice, cleanMaxPrice);
 
         bg.kaloyan.pcpartpicker.domain.PcBuild build = buildService.currentBuild(session.getId());
         Page<Product> products = catalogService.search(
-                category, q, PageRequest.of(Math.max(page, 0), 12, sort(sort)),
-                compatible, build, filteredParams, minPrice, maxPrice, sort
+                category, cleanQuery, PageRequest.of(cleanPage, 12, sort(cleanSort)),
+                compatible, build, filteredParams, cleanMinPrice, cleanMaxPrice, cleanSort
         );
         model.addAttribute("products", products);
         model.addAttribute("categories", PartCategory.values());
         model.addAttribute("selectedCategory", category);
-        model.addAttribute("query", q);
-        model.addAttribute("sort", sort);
+        model.addAttribute("query", cleanQuery);
+        model.addAttribute("sort", cleanSort);
         model.addAttribute("compatible", compatible);
-        model.addAttribute("minPrice", minPrice);
-        model.addAttribute("maxPrice", maxPrice);
+        model.addAttribute("minPrice", cleanMinPrice);
+        model.addAttribute("maxPrice", cleanMaxPrice);
         model.addAttribute("allParams", filteredParams);
         model.addAttribute("buildSummary", buildService.currentSummary(session.getId()));
 
@@ -97,5 +113,84 @@ public class CatalogController {
             case "newest" -> Sort.by("lastImportedAt").descending();
             default -> Sort.by(Sort.Order.asc("lowestPriceBgnMinor").nullsLast(), Sort.Order.asc("name"));
         };
+    }
+
+    private int clampPage(int page) {
+        return Math.max(0, Math.min(page, MAX_PAGE));
+    }
+
+    private String cleanQuery(String query) {
+        if (query == null) {
+            return "";
+        }
+        String trimmed = query.trim();
+        return trimmed.length() <= MAX_QUERY_LENGTH ? trimmed : trimmed.substring(0, MAX_QUERY_LENGTH);
+    }
+
+    private String cleanSort(String sort) {
+        if (sort == null || sort.isBlank()) {
+            return "price";
+        }
+        return ALLOWED_SORTS.contains(sort) ? sort : "price";
+    }
+
+    private Double cleanPrice(Double price) {
+        if (price == null || price.isNaN() || price.isInfinite() || price < 0) {
+            return null;
+        }
+        return Math.min(price, 1_000_000D);
+    }
+
+    private MultiValueMap<String, String> safeParams(
+            MultiValueMap<String, String> params,
+            PartCategory category,
+            String query,
+            String sort,
+            boolean compatible,
+            Double minPrice,
+            Double maxPrice
+    ) {
+        MultiValueMap<String, String> safe = new LinkedMultiValueMap<>();
+        if (category != null) {
+            safe.add("category", category.name());
+        }
+        if (query != null && !query.isBlank()) {
+            safe.add("q", query);
+        }
+        if (sort != null && !sort.isBlank()) {
+            safe.add("sort", sort);
+        }
+        if (compatible) {
+            safe.add("compatible", "true");
+        }
+        if (minPrice != null) {
+            safe.add("minPrice", minPrice.toString());
+        }
+        if (maxPrice != null) {
+            safe.add("maxPrice", maxPrice.toString());
+        }
+        if (category == null || params == null) {
+            return safe;
+        }
+
+        java.util.Set<String> allowedFilters = new java.util.HashSet<>(catalogService.getFilterKeysForCategory(category));
+        allowedFilters.add("manufacturer");
+        for (var entry : params.entrySet()) {
+            if (!allowedFilters.contains(entry.getKey())) {
+                continue;
+            }
+            int added = 0;
+            for (String value : entry.getValue()) {
+                if (value == null || value.isBlank() || value.length() > MAX_FILTER_VALUE_LENGTH) {
+                    continue;
+                }
+                safe.add(entry.getKey(), value.trim());
+                added++;
+                if (added >= MAX_FILTER_VALUES) {
+                    break;
+                }
+            }
+        }
+        return safe;
     }
 }

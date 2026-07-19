@@ -68,22 +68,22 @@
         </thead>
         <tbody class="divide-y divide-slate-100">
             <tr th:each="category : ${categories}" 
-                th:with="selected=${buildSummary.build().productFor(category).orElse(null)}"
+                th:with="selectedItem=${buildSummary.build().itemFor(category).orElse(null)}, selected=${selectedItem != null ? selectedItem.product : null}"
                 class="hover:bg-slate-50/50">
                 <td class="px-4 py-4 font-semibold text-slate-800" th:text="${category.label()}">CPU</td>
                 <td class="px-4 py-4">
                     <div th:if="${selected != null}">
                         <span class="font-medium text-slate-900" th:text="${selected.name}">Ryzen 5 7600</span>
-                        <span class="block text-xs text-slate-400 mt-0.5" th:text="${selected.source.label()}">Plasico</span>
+                        <span class="block text-xs text-slate-400 mt-0.5" th:text="${selectedItem.preferredOffer != null ? selectedItem.preferredOffer.merchant.name : selected.source.label()}">Plasico</span>
                     </div>
                     <span th:if="${selected == null}" class="text-slate-400 italic">Not selected</span>
                 </td>
                 <td class="px-4 py-4 text-right font-medium text-slate-900">
-                    <span th:if="${selected != null}" th:text="${@moneyParser.formatBgn(selected.lowestPriceBgnMinor)}">0 лв.</span>
+                    <span th:if="${selected != null}" th:text="${@moneyParser.formatBgn(selectedItem.priceBgnMinor())}">0 лв.</span>
                     <span th:if="${selected == null}">-</span>
                 </td>
                 <td class="px-4 py-4 text-right font-medium text-slate-900">
-                    <span th:if="${selected != null}" th:text="${@moneyParser.formatEur(selected.lowestPriceEurMinor)}">0 €</span>
+                    <span th:if="${selected != null}" th:text="${@moneyParser.formatEur(selectedItem.priceEurMinor())}">0 €</span>
                     <span th:if="${selected == null}">-</span>
                 </td>
             </tr>

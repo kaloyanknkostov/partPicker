@@ -62,13 +62,17 @@ public class PcBuild {
     }
 
     public void replaceCategory(Product product) {
+        replaceCategory(product, null);
+    }
+
+    public void replaceCategory(Product product, Offer preferredOffer) {
         productFor(product.getCategory())
                 .ifPresentOrElse(
                         existingProduct -> items.stream()
                                 .filter(item -> item.getCategory() == product.getCategory())
                                 .findFirst()
-                                .ifPresent(item -> item.replaceProduct(product)),
-                        () -> items.add(new BuildItem(this, product.getCategory(), product))
+                                .ifPresent(item -> item.replaceProduct(product, preferredOffer)),
+                        () -> items.add(new BuildItem(this, product.getCategory(), product, preferredOffer))
                 );
         updatedAt = OffsetDateTime.now();
     }
@@ -82,6 +86,12 @@ public class PcBuild {
         return items.stream()
                 .filter(item -> item.getCategory() == category)
                 .map(BuildItem::getProduct)
+                .findFirst();
+    }
+
+    public Optional<BuildItem> itemFor(PartCategory category) {
+        return items.stream()
+                .filter(item -> item.getCategory() == category)
                 .findFirst();
     }
 

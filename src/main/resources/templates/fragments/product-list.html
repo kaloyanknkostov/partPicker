@@ -29,7 +29,8 @@
                         <span th:text="${filterService.getFilterLabel(entry.key)} + ': '">Label</span>
                         <span class="text-slate-900 dark:text-slate-100" th:text="${val}">Val</span>
                         <button type="button" class="text-slate-400 hover:text-slate-700 font-bold ml-1 text-sm leading-none focus:outline-none dark:text-slate-500 dark:hover:text-slate-300"
-                                th:attr="onclick=|clearFilterCheckbox('${entry.key}', '${val}')|">&times;</button>
+                                onclick="clearFilterCheckbox(this.dataset.filterName, this.dataset.filterValue)"
+                                th:attr="data-filter-name=${entry.key},data-filter-value=${val}">&times;</button>
                     </span>
                 </th:block>
             </th:block>
@@ -207,6 +208,7 @@
                     <!-- Add form button -->
                     <td class="px-4 py-3 text-right">
                         <form action="/builds/items" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                             <input type="hidden" name="productId" th:value="${product.id}">
                             <button type="submit" class="inline-flex h-8 items-center justify-center bg-teal-700 px-3 text-xs font-bold text-white hover:bg-teal-800 transition-colors uppercase tracking-wider rounded-sm dark:bg-teal-600 dark:hover:bg-teal-500" th:text="#{product_list.action.add}">
                                 + Добави
